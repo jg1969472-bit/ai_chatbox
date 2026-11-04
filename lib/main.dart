@@ -1,3 +1,4 @@
+import 'package:ai_chatbox/features/home/screens/main_page.dart';
 import 'package:ai_chatbox/utilise/theme/theme.dart';
 import 'package:flutter/material.dart';
 
@@ -12,9 +13,14 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      themeMode: ThemeMode.system,
+      debugShowCheckedModeBanner: false,
       theme: MAppTheme.lightTheme,
       darkTheme: MAppTheme.darkTheme,
+      home: const HomePage(),
+
     );
+    
      
   }
 }
