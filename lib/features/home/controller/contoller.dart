@@ -6,11 +6,7 @@ import 'package:google_generative_ai/google_generative_ai.dart';
 
 
 class AiChatBox extends ChangeNotifier {
-  final _model = GenerativeModel(
-    model: 'gemini-3.5-flash-lite',
-    apiKey: Secrets.key
-  );
-
+  final _model = GenerativeModel(model: 'gemini-3.5-flash-lite', apiKey: Secrets.key);
 
 
   final List<ChatMessageBox> messages = [];

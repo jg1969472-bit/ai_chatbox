@@ -1,4 +1,5 @@
 import 'package:ai_chatbox/features/home/controller/contoller.dart';
+import 'package:ai_chatbox/features/home/controller/scroll_to_bottom.dart';
 import 'package:ai_chatbox/features/home/models/model.dart';
 import 'package:ai_chatbox/utilise/constants/sizes.dart';
 import 'package:flutter/material.dart';
@@ -13,18 +14,23 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final TextEditingController usercontroller = TextEditingController();
+  final FocusNode userFocus = FocusNode();
+  final ScrollController aiScrollcontroller = ScrollController();
 
   @override
   void dispose() {
     usercontroller.dispose();
+    userFocus.dispose();
+    aiScrollcontroller.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final chatboxProvider = context.watch<AiChatBox>();
     final TextTheme stextTheme = Theme.of(context).textTheme;
     final List<ChatMessageBox> messages = chatboxProvider.messages;
-    
+    final bool isLoading = chatboxProvider.isLoading;
 
     return Scaffold(
       body: SafeArea(
@@ -36,29 +42,84 @@ class _HomePageState extends State<HomePage> {
 
               Expanded(
                 child: ListView.builder(
+                  controller: aiScrollcontroller,
                   itemCount: messages.length,
-                  reverse: true,
+
                   itemBuilder: (context, index) {
-                   
-                    return Text(messages[index].text );
-                  },
-                ),
-              ),
-               TextField(
-                        controller: usercontroller,
-                        decoration: InputDecoration(
-                          suffixIcon: IconButton(
-                            onPressed: () {
-                              final String userMessage = usercontroller.text;
-                              chatboxProvider.ask(userMessage);
-                              usercontroller.clear();
-                            },
-                            icon: Icon(Icons.add),
+                    final isUser = messages[index].isuser;
+                    if (isUser) {
+                      return Align(
+                        alignment: AlignmentGeometry.centerRight,
+
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.of(context).size.width * .8,
+                          ),
+                          child: Card(
+                            margin: EdgeInsets.all(MAppSizes.sm),
+
+                            child: Padding(
+                              padding: const EdgeInsets.all(MAppSizes.sm),
+                              child: Text(
+                                messages[index].text,
+                                style: Theme.of(context).textTheme.bodyLarge,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return Align(
+                      alignment: AlignmentGeometry.centerLeft,
+
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.of(context).size.width * .8,
+                        ),
+                        child: Card(
+                          margin: EdgeInsets.all(MAppSizes.sm),
+                          child: Padding(
+                            padding: const EdgeInsets.all(MAppSizes.sm),
+                            child: Text(messages[index].text),
                           ),
                         ),
                       ),
-              
-              
+                    );
+                  },
+                ),
+              ),
+              TextField(
+                textInputAction: TextInputAction.send,
+                focusNode: userFocus,
+                onSubmitted: (value) {
+                  if (value.trim().isEmpty || isLoading){
+                    userFocus.requestFocus();
+                    return;
+
+                  } 
+                  chatboxProvider.ask(value);
+                  usercontroller.clear();
+                  userFocus.requestFocus();
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    Listviewscroller.scrollToBottom(aiScrollcontroller);
+                  });
+                },
+
+                controller: usercontroller,
+                decoration: InputDecoration(
+                  suffixIcon: IconButton(
+                    onPressed: () {
+                      final String userMessage = usercontroller.text;
+                      if (userMessage.isEmpty || isLoading) return;
+                      chatboxProvider.ask(userMessage);
+                      usercontroller.clear();
+                    },
+                    icon: isLoading? Icon(Icons.square,size: MAppSizes.ism,): Icon(Icons.add),
+                  ),
+                ),
+              ),
+
               const SizedBox(height: 20),
             ],
           ),
