@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:ai_chatbox/features/home/controller/contoller.dart';
+import 'package:ai_chatbox/features/home/controller/pick_image.dart';
 import 'package:ai_chatbox/features/home/controller/scroll_to_bottom.dart';
 import 'package:ai_chatbox/features/home/models/model.dart';
 import 'package:ai_chatbox/utilise/constants/sizes.dart';
@@ -108,6 +111,11 @@ class _HomePageState extends State<HomePage> {
 
                 controller: usercontroller,
                 decoration: InputDecoration(
+                  prefixIcon: IconButton(onPressed: () async {
+                    final List<Uint8List> allphotos = await PickImages().pickImage();
+                    chatboxProvider.askForSets(allphotos);
+                    
+                  }, icon: Icon(Icons.add)),
                   suffixIcon: IconButton(
                     onPressed: () {
                       final String userMessage = usercontroller.text;
@@ -115,7 +123,7 @@ class _HomePageState extends State<HomePage> {
                       chatboxProvider.ask(userMessage);
                       usercontroller.clear();
                     },
-                    icon: isLoading? Icon(Icons.square,size: MAppSizes.ism,): Icon(Icons.add),
+                    icon: isLoading? Icon(Icons.square,size: MAppSizes.ism,): Icon(Icons.send),
                   ),
                 ),
               ),
