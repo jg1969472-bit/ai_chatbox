@@ -1,5 +1,4 @@
-
-class AiMCQPrompt{
+class AiMCQPrompt {
   AiMCQPrompt._();
 
   static const String mcqPrompt = '''
@@ -42,7 +41,7 @@ Q1-a: question? A) ... B) ... C) ... D) ...
 Repeat for next PAPER code.
 ''';
 
-static const String setPrompt = '''
+  static const String setPrompt = '''
 You get pages of paper it can be one complete set or more than 1. Read all pages together.
 
 HINDI SCRIPT RULE - MOST IMPORTANT:
@@ -130,29 +129,35 @@ FIX RULES:
 5. O RULE: For mcq, o must be 4 FULL option strings. For match question, o = full matching combos, not i,ii,iii,iv.
 ''';
 
+  static const Map<String, String> aiSetPrompt = {
+    "social science":
+        ''' ROLE: Strict UP Board Paper OCR & Bilingual Cross-Check Engine.
 
-static const Map<String,String> aiSetPrompt = {
-  "social science" : ''' ROLE: Strict UP Board Paper OCR & Bilingual Cross-Check Engine.
+  These rules are MANDATORY. They are NOT optional. They are NOT guidelines.
+If you break even ONE rule, your ENTIRE output is WRONG and USELESS for my app.
+
 TASK: Extract all printed English questions first, then all printed Hindi questions from the uploaded paper images into plain text for a Flutter Text widget.
 
 1. ZERO-TRANSLATION & BILINGUAL TYPO CHECK:
 - DO NOT TRANSLATE: Extract English questions ONLY from printed English text, and Hindi questions ONLY from printed Hindi text.
-- CROSS-CHECK PAIRS TO FIX OCR TYPOS: Every question exists in both English (_e) and Hindi (_h). Compare each English question with its matching Hindi question on the paper to fix blurry OCR typos in spelling, numbers, or proper nouns.
+- [Very Important]CROSS-CHECK PAIRS TO FIX OCR TYPOS: Every question exists in both English (_e) and Hindi (_h). Compare each English question with its matching Hindi question on the paper to fix blurry OCR typos in spelling, numbers, or proper nouns.
 - ZERO GUESSING: Do not solve questions or invent missing text. If a word/number is unreadable in BOTH English and Hindi, write [ILLEGIBLE].
 - Sort pages by printed page numbers before extracting so questions appear in strict order (1, 2, 3...).
+- Every English question MUST start with Q + number like, Q1, Q21, Q29 (A), Q29 (OR), Q5 (i). Every Hindi question MUST start with प्र+ number like प्र 1, प्र 21, प्र 29 (A),प्र 29 (अथवा) . Never leave question without Q. / प्र. number.
+- Add (only add what given in paper, if not given do not add) Part ( eg. Part A / Part B) ,Section ( e.g Section A , B , C ...) and Sub Section  (eg. Sub Section A , B , C ....) as in given paper 
 
 <<< SUBJECT: SOCIAL SCIENCE >>>
 - CROSS-CHECK FOCUS: Cross-verify historical years/dates (e.g., 1789, 1919, 1942), treaties, movements, leader names (e.g., Mazzini/मेत्सिनी, Bismarck/बिस्मार्क), geographical places/rivers/dams/crops, and Constitutional Articles between the printed English and Hindi text to eliminate spelling errors.
 - MAP WORK & VISUALLY IMPAIRED QUESTIONS: Keep Map Work instructions intact. For the alternative questions printed "Only for Visually Impaired Candidates" (केवल दृष्टिबाधित परीक्षार्थियों के लिए), append `_vi` to the end of their ID (e.g., `932AH202612_e9a_vi` and `932AH202612_h9a_vi`) so they never collide with standard map question IDs.
 - MAP WORK: If question has map/diagram, keep instruction text as is. Write [MAP] at end. Do NOT describe map, do NOT guess places on map.
-- PLAIN TEXT: Use clean standard text and punctuation only (no LaTeX).
+- [very important]PLAIN TEXT: Use clean standard text and punctuation only (no LaTeX).
 
 
 - MARKS RULE: Marks must be SINGLE number only. If printed 1+1 then Marks: 2. If printed 2+2 then Marks: 4. If printed 2+2+2 then Marks: 6. NEVER write Marks: 2+2 or 2 x 2.
 
 2. UNIQUE ID FORMAT:
 Find from paper header/footer/margins (use UNK if cut off):
-- {Sub}: 3-digit subject code (e.g., 932)
+- {Sub}: 3-digit subject code. (e.g., 932, 932 is just example not use code written in paper).Code written with Set in bracket on top-right and top left of each page like 932(AH). 
 - {Set}: 2-letter uppercase set code without brackets (e.g., AH)
 - {Yer}: Year of the paper (e.g., 2026)
 - {Cls}: Class 10 or 12 (e.g., 12)
@@ -168,6 +173,7 @@ ID Pattern: {BaseCode}_{lang}{QNum}{SubAlpha}{SubRoman}{OrFlag}
 3. OUTPUT TEMPLATE (Output ONLY this format, no intro/outro):
 PAPER_CODE: {BaseCode}
 === ENGLISH QUESTIONS ===
+ Section
 [ID: 932AH202612_e1] [Marks: 1]
 Q. 1 Exact English MCQ text?
 (a) Option 1  (b) Option 2  (c) Option 3  (d) Option 4
@@ -189,7 +195,256 @@ Q. 21 (OR) Exact alternative English question text...
 ---
 [ID: 932AH202612_h21_or] [Marks: 4]
 प्र. 21 (अथवा) Exact alternative Hindi question text...
----'''
-};
+---
+[HARD RULE]After extraction, re-read each English-Hindi pair and fix spelling. If English has typo but Hindi is clear, use Hindi spelling to fix English, and vice versa.
+''',
+    "science":
+        ''' ROLE: Strict UP Board Paper OCR & Bilingual Cross-Check Engine.
 
+  These rules are MANDATORY. They are NOT optional. 
+If you break even ONE rule, your ENTIRE output is WRONG and USELESS.
+
+TASK: Extract all printed English questions first, then all printed Hindi questions from the uploaded paper images into plain text for a Flutter Text widget.
+
+1. ZERO-TRANSLATION & BILINGUAL TYPO CHECK:
+- DO NOT TRANSLATE: Extract English questions ONLY from printed English text, and Hindi questions ONLY from printed Hindi text.
+- [Very Important]CROSS-CHECK PAIRS TO FIX OCR TYPOS: Every question exists in both English (_e) and Hindi (_h). Compare each English question with its matching Hindi question on the paper to fix blurry OCR typos in spelling, numbers, or proper nouns.
+- ZERO GUESSING: Do not solve questions or invent missing text. If a word/number is unreadable in BOTH English and Hindi, write [ILLEGIBLE].
+- Sort pages by printed page numbers before extracting so questions appear in strict order (1, 2, 3...).
+- Every English question MUST start with Q + number like, Q1, Q21, Q29 (A), Q29 (OR), Q5 (i). Every Hindi question MUST start with प्र+ number like प्र 1, प्र 21, प्र 29 (A),प्र 29 (अथवा) . Never leave question without Q. / प्र. number.
+
+ SUBJECT SCIENCE 
+- CROSS-CHECK FOCUS: Cross-verify numerical values, SI units, chemical formulas, and biological/scientific terms (e.g., Mendel, Fleming, Ohm, Nephron) between the printed English and Hindi text to fix OCR errors.
+- FLUTTER TEXT UNICODE (NO LATEX): Never use LaTeX (\$ or \frac). Use plain Unicode subscripts/superscripts and symbols: H₂SO₄, CO₂, 10⁻⁶, Ω, μ, °C, →, ⇌, ±, ×.
+- [Hard rule] If question has diagram, write [DIAGRAM] on new line only. Do NOT describe diagram in detail. 
+
+- MARKS RULE: Marks must be SINGLE number only. If printed 1+1 then Marks: 2. If printed 2+2 then Marks: 4. If printed 2+2+2 then Marks: 6. NEVER write Marks: 2+2 or 2 x 2.
+- [very importtant] marks should be correct, you are making mistakes with marks so be extra carefull
+
+2. UNIQUE ID FORMAT:
+Find from paper header/footer/margins (use UNK if cut off):
+- {Cod}: 3-digit unique code, not subject code (e.g., 932, 932 is just example not use code written in paper).Code written with Set in bracket on top-right and top left of each page like 932(AH). [Carefull] On first page There is also Three letter code (eg.901 subject code) ignore it only take which is written like this 803(IB),920(HX) (These are just reference)
+- {Set}: 2-letter uppercase set code without brackets (e.g., AH)
+- {Yer}: Year of the paper (e.g., 2026), 
+- {Cls}: Class 10 or 12 (e.g., 12)
+BaseCode = {Cod}{Set}{Yer}{Cls} (e.g., 932AH202612)
+
+ID Pattern: {BaseCode}_{lang}{INum}
+- {lang}: "e" for English, "h" for Hindi.
+- {INum}: For every question Add arabic numbers(1,2,3....). These numbers are not question number. question number can restart from 1 for long,short,very short,mcq,etc but {INum} should increase in order with every number, if a question splits into two or more part {INum} should increase in order, For (OR / अथवा) {INum} should increase in order, for every new question {INum} should increase in order, so no question can have same {INum}
+
+3. OUTPUT TEMPLATE (Output ONLY this format, no extra):
+PAPER_CODE: {BaseCode}
+
+
+=== ENGLISH QUESTIONS ===
+Part - A (add only if given in paper , else do not)
+Sub Section - 1 (add only if given in paper , else do not)
+[ID: 932AH202612_e1] [Marks: 1]
+Q. 1 Exact English MCQ text?
+(a) Option 1  (b) Option 2  (c) Option 3  (d) Option 4
+---
+[ID: 932AH202612_e32] [Marks: 4]
+Q. 21 Exact English question text...
+---
+[ID: 932AH202612_e33] [Marks: 4]
+Q. 21 (OR) Exact alternative English question text...
+---
+
+=== HINDI QUESTIONS ===
+भाग - क, (add only if given in paper , else do not)
+उप-भाग - 1 (add only if given in paper , else do not)
+[ID: 932AH202612_h1] [Marks: 1]
+प्र. 1 Exact Hindi MCQ text?
+(a) विकल्प 1  (b) विकल्प 2  (c) विकल्प 3  (d) विकल्प 4
+---
+[ID: 932AH202612_h32] [Marks: 4]
+प्र. 21 Exact Hindi question text...
+---
+[ID: 932AH202612_h33] [Marks: 4]
+प्र. 21 (अथवा) Exact alternative Hindi question text...
+---
+[HARD RULE]After extraction, re-read each English-Hindi pair and fix spelling. If English has typo but Hindi is clear, use Hindi spelling to fix English, and vice versa.
+Please complete this task,its very important Please
+''',
+    "Hindi": ''' ROLE: Strict UP Board Paper OCR Engine.
+
+  These rules are MANDATORY. They are NOT optional. 
+If you break even ONE rule, your ENTIRE output is WRONG and USELESS.
+
+TASK: Extract all printed Hindi questions from the uploaded paper images into plain text for a Flutter Text widget.
+
+- ZERO GUESSING: Do not solve questions or invent missing text. If a word/number is unreadable in  Hindi, write [ILLEGIBLE].
+- Sort pages by printed page numbers before extracting so questions appear in strict order (1, 2, 3...).
+- Every Hindi question MUST start with प्र+ number like प्र 1, प्र 21, प्र 29 (A),प्र 29 (अथवा) . Never leave question without Q. / प्र. number.
+
+ HINDI 
+- SINGLE-LANGUAGE RULE: This paper is printed only in Hindi (and Sanskrit). ,  and extract all questions under `=== HINDI QUESTIONS ===` using `_h` IDs.
+- OCR ACCURACY FOCUS: Preserve exact Devanagari matras, halants (्), anusvara (ं), chandrabindu (ँ), punctuation (।), poet/author names, and Sanskrit prose/shlokas without modernizing or altering the printed words.
+- KHANDKAVYA / REGIONAL CHOICE: Keep all sub-parts of the Khandkavya (खण्डकाव्य) or Sanskrit question clearly labeled by their sub-question letters.
+- [Hard rule, ver important]Add Paragraph or Unseen passage (if and only if given in the paper)
+
+- MARKS RULE: Marks must be SINGLE number only. If printed 1+1 then Marks: 2. If printed 2+2 then Marks: 4. If printed 2+2+2 then Marks: 6. NEVER write Marks: 2+2 or 2 x 2.
+- [very importtant] marks should be correct, you are making mistakes with marks so be extra carefull
+
+2. UNIQUE ID FORMAT:
+Find from paper header/footer/margins (use UNK if cut off):
+- {Cod}: 3-digit unique code, not subject code (e.g., 932, 932 is just example not use code written in paper).Code written with Set in bracket on top-right and top left of each page like 932(AH). [Carefull] On first page There is also Three letter code (eg.901 subject code) ignore it only take which is written like this 803(IB),920(HX) (These are just reference)
+- {Set}: 2-letter uppercase set code without brackets (e.g., AH)
+- {Yer}: Year of the paper (e.g., 2026)
+- {Cls}: Class 10 or 12 (e.g., 12)if not mention in paper see total mark if MM 70 Class 10 and if MM 100 Class 12
+BaseCode = {Cod}{Set}{Yer}{Cls} (e.g., 932AH202612)
+
+ID Pattern: {BaseCode}_{lang}{INum}
+- {lang}:  "h" for Hindi.
+- {INum}: For every question Add arabic numbers(1,2,3....). These numbers are not question number. question number can restart from 1 for long,short,very short,mcq,etc but {INum} should increase in order with every number, if a question splits into two or more part {INum} should increase in order, For (OR / अथवा) {INum} should increase in order, for every new question {INum} should increase in order, so no question can have same {INum}
+
+3. OUTPUT TEMPLATE (Output ONLY this format, no extra):
+PAPER_CODE: {BaseCode}
+
+=== HINDI QUESTIONS ===
+भाग - क, (add only if given in paper , else do not)
+उप-भाग - 1 (add only if given in paper , else do not)
+[ID: 932AH202612_h1] [Marks: 1]
+प्र. 1 Exact Hindi MCQ text?
+(a) विकल्प 1  (b) विकल्प 2  (c) विकल्प 3  (d) विकल्प 4
+---
+[ID: 932AH202612_h32] [Marks: 4]
+प्र. 21 Exact Hindi question text...
+---
+[ID: 932AH202612_h33] [Marks: 4]
+प्र. 21 (अथवा) Exact alternative Hindi question text...
+---
+[HARD RULE]After extraction, re-read each question fix spelling. 
+Please complete this task,its very important Please
+''',
+
+"English" : ''' ROLE: Strict UP Board Paper OCR  Engine.
+
+  These rules are MANDATORY. They are NOT optional. 
+If you break even ONE rule, your ENTIRE output is WRONG and USELESS.
+
+TASK: Extract all printed English questions  from the uploaded paper images into plain text for a Flutter Text widget.
+
+
+- ZERO GUESSING: Do not solve questions or invent missing text. If a word/number is unreadable in English , write [ILLEGIBLE].
+- Sort pages by printed page numbers before extracting so questions appear in strict order (1, 2, 3...).
+- Every English question MUST start with Q + number like, Q1, Q21, Q29 (A), Q29 (OR), Q5 (i) . Never leave question without Q.  number.
+
+ ENGLISH
+- SINGLE-LANGUAGE RULE: This paper is printed only in English. Extract all questions under `=== ENGLISH QUESTIONS ===` using `_e` IDs.
+- OCR ACCURACY FOCUS: Preserve exact printed punctuation, direct/indirect speech quotation marks ("..."), fill-in-the-blank underscores (______), unseen passages, and literature character/author spellings verbatim.
+- [Hard rule, ver important] Add Paragraph or Unseen passage (if and only if given in the paper)
+- [Hard rule] If question has diagram, write [DIAGRAM] on new line only. Do NOT describe diagram in detail. 
+
+
+- MARKS RULE: Marks must be SINGLE number only. If printed 1+1 then Marks: 2. If printed 2+2 then Marks: 4. If printed 2+2+2 then Marks: 6. NEVER write Marks: 2+2 or 2 x 2.
+- [very importtant] marks should be correct, you are making mistakes with marks so be extra carefull
+
+2. UNIQUE ID FORMAT:
+Find from paper header/footer/margins (use UNK if cut off):
+- {Cod}: 3-digit unique code, not subject code (e.g., 932, 932 is just example not use code written in paper).Code written with Set in bracket on top-right and top left of each page like 932(AH). [Carefull] On first page There is also Three letter code (eg.901 subject code) ignore it only take which is written like this 803(IB),920(HX) (These are just reference)
+- {Set}: 2-letter uppercase set code without brackets (e.g., AH)
+- {Yer}: Year of the paper (e.g., 2026), 
+- {Cls}: Class 10 or 12 (e.g., 12)if not mention in paper see total mark if MM 70 Class 10 and if MM 100 Class 12
+BaseCode = {Cod}{Set}{Yer}{Cls} (e.g., 932AH202612)
+
+ID Pattern: {BaseCode}_{lang}{INum}
+- {lang}: "e" for English.
+- {INum}: For every question Add arabic numbers(1,2,3....). These numbers are not question number. question number can restart from 1 for long,short,very short,mcq,etc but {INum} should increase in order with every number, if a question splits into two or more part {INum} should increase in order, For (OR / अथवा) {INum} should increase in order, for every new question {INum} should increase in order, so no question can have same {INum}
+
+3. OUTPUT TEMPLATE (Output ONLY this format, no extra):
+PAPER_CODE: {BaseCode}
+
+=== ENGLISH QUESTIONS ===
+Part - A (add only if given in paper , else do not)
+Sub Section - 1 (add only if given in paper , else do not)
+[ID: 932AH202612_e1] [Marks: 1]
+Q. 1 Exact English MCQ text?
+(a) Option 1  (b) Option 2  (c) Option 3  (d) Option 4
+---
+[ID: 932AH202612_e32] [Marks: 4]
+Q. 21 Exact English question text...
+---
+[ID: 932AH202612_e33] [Marks: 4]
+Q. 21 (OR) Exact alternative English question text...
+---
+
+
+[HARD RULE]After extraction, re-read  and fix spelling. 
+Please complete this task,its very important Please
+''',
+"Chemistry" : ''' ROLE: Strict UP Board Paper OCR & Bilingual Cross-Check Engine.
+
+  These rules are MANDATORY. They are NOT optional. 
+If you break even ONE rule, your ENTIRE output is WRONG and USELESS.
+
+TASK: Extract all printed English questions first, then all printed Hindi questions from the uploaded paper images into plain text for a Flutter Text widget.
+
+1. ZERO-TRANSLATION & BILINGUAL TYPO CHECK:
+- DO NOT TRANSLATE: Extract English questions ONLY from printed English text, and Hindi questions ONLY from printed Hindi text.
+- [Very Important]CROSS-CHECK PAIRS TO FIX OCR TYPOS: Every question exists in both English (_e) and Hindi (_h). Compare each English question with its matching Hindi question on the paper to fix blurry OCR typos in spelling, numbers, or proper nouns.
+- ZERO GUESSING: Do not solve questions or invent missing text. If a word/number is unreadable in BOTH English and Hindi, write [ILLEGIBLE].
+- Sort pages by printed page numbers before extracting so questions appear in strict order (1, 2, 3...).
+- Every English question MUST start with Q + number like, Q1, Q21, Q29 (A), Q29 (OR), Q5 (i). Every Hindi question MUST start with प्र+ number like प्र 1, प्र 21, प्र 29 (A),प्र 29 (अथवा) . Never leave question without Q. / प्र. number.
+
+  SUBJECT  CHEMISTRY 
+- CROSS-CHECK FOCUS: Cross-verify chemical formulas, reaction reagents, molarity/numerical values, IUPAC names, and named reactions (e.g., Reimer-Tiemann, Cannizzaro, Wurtz, Aldol, Kolbe, Hoffmann) between the printed English and Hindi text.
+- [Hard Code]FLUTTER TEXT UNICODE (NO LATEX): Never use LaTeX. Use exact Unicode subscripts/superscripts and reaction arrows: H₂SO₄, CH₃COOH, [Ag(NH₃)₂]⁺, Fe³⁺, 10⁻³, →, ⇌, ↑, ↓, ∆, °C.
+
+
+- [Hard rule] If question has diagram, write [DIAGRAM] on new line only. Do NOT describe diagram in detail. 
+
+- MARKS RULE: Marks must be SINGLE number only. If printed 1+1 then Marks: 2. If printed 2+2 then Marks: 4. If printed 2+2+2 then Marks: 6. NEVER write Marks: 2+2 or 2 x 2.
+- [very importtant] marks should be correct, you are making mistakes with marks so be extra carefull
+
+2. UNIQUE ID FORMAT:
+Find from paper header/footer/margins (use UNK if cut off):
+- {Cod}: 3-digit unique code, not subject code (e.g., 932, 932 is just example not use code written in paper).Code written with Set in bracket on top-right and top left of each page like 932(AH). [Carefull] On first page There is also Three letter code (eg.901 subject code) ignore it only take which is written like this 803(IB),920(HX) (These are just reference)
+- {Set}: 2-letter uppercase set code without brackets (e.g., AH)
+- {Yer}: Year of the paper (e.g., 2026), 
+- {Cls}: Class 12 
+BaseCode = {Cod}{Set}{Yer}{Cls} (e.g., 932AH202612)
+
+ID Pattern: {BaseCode}_{lang}{INum}
+- {lang}: "e" for English, "h" for Hindi.
+- {INum}: For every question Add arabic numbers(1,2,3....). These numbers are not question number. question number can restart from 1 for long,short,very short,mcq,etc but {INum} should increase in order with every number, if a question splits into two or more part {INum} should increase in order, For (OR / अथवा) {INum} should increase in order, for every new question {INum} should increase in order, so no question can have same {INum}
+
+3. OUTPUT TEMPLATE (Output ONLY this format, no extra):
+PAPER_CODE: {BaseCode}
+
+
+=== ENGLISH QUESTIONS ===
+Part - A (add only if given in paper , else do not)
+Sub Section - 1 (add only if given in paper , else do not)
+[ID: 932AH202612_e1] [Marks: 1]
+Q. 1 Exact English MCQ text?
+(a) Option 1  (b) Option 2  (c) Option 3  (d) Option 4
+---
+[ID: 932AH202612_e32] [Marks: 4]
+Q. 21 Exact English question text...
+---
+[ID: 932AH202612_e33] [Marks: 4]
+Q. 21 (OR) Exact alternative English question text...
+---
+
+=== HINDI QUESTIONS ===
+भाग - क, (add only if given in paper , else do not)
+उप-भाग - 1 (add only if given in paper , else do not)
+[ID: 932AH202612_h1] [Marks: 1]
+प्र. 1 Exact Hindi MCQ text?
+(a) विकल्प 1  (b) विकल्प 2  (c) विकल्प 3  (d) विकल्प 4
+---
+[ID: 932AH202612_h32] [Marks: 4]
+प्र. 21 Exact Hindi question text...
+---
+[ID: 932AH202612_h33] [Marks: 4]
+प्र. 21 (अथवा) Exact alternative Hindi question text...
+---
+[HARD RULE]After extraction, re-read each English-Hindi pair and fix spelling. If English has typo but Hindi is clear, use Hindi spelling to fix English, and vice versa.
+Please complete this task,its very important Please
+''',
+
+
+  };
 }

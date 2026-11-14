@@ -62,7 +62,7 @@ class AiChatBox extends ChangeNotifier {
     try {
       final response = await _model.generateContent([
         Content.multi([
-          TextPart(AiMCQPrompt.setPrompt),
+          TextPart(AiMCQPrompt.aiSetPrompt["Chemistry"]!),
           for (final photo in allPhotos) DataPart('image/jpeg', photo),
         ]),
       ]);
