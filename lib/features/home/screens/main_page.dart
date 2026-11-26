@@ -4,7 +4,7 @@ import 'package:ai_chatbox/features/home/controller/contoller.dart';
 import 'package:ai_chatbox/features/home/controller/pick_image.dart';
 import 'package:ai_chatbox/features/home/controller/scroll_to_bottom.dart';
 import 'package:ai_chatbox/features/home/models/model.dart';
-import 'package:ai_chatbox/features/home/screens/image_filter.dart';
+
 import 'package:ai_chatbox/utilise/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -43,8 +43,8 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             children: [
               Text("ChatBox", style: stextTheme.headlineLarge),
-              ImageFilterPage(),
-              Image.asset("assets/images/textimage.png",width : 200),
+              
+              InteractiveViewer(child: Image.asset("assets/images/textimage.png",width : 200)),
 
               Expanded(
                 child: ListView.builder(
