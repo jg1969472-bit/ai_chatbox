@@ -14,6 +14,7 @@ void main() async {
   await Secrets.load();
   await Hive.initFlutter();
   await Hive.openBox("manifest_box");
+  await Hive.openLazyBox("set_sdata");
   runApp(
     MultiProvider(
       providers: [

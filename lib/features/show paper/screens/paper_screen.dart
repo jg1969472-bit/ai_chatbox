@@ -6,8 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class PaperScreen extends StatefulWidget {
-  const PaperScreen({super.key, required this.setJsonPath});
+  const PaperScreen({
+    super.key,
+    required this.setJsonPath,
+    required this.setId,
+  });
   final String setJsonPath;
+  final String setId;
 
   @override
   State<PaperScreen> createState() => _PaperScreenState();
@@ -26,13 +31,15 @@ class _PaperScreenState extends State<PaperScreen> {
   void _loadPapers() {
     _paperListFuture = context.read<Showpapers>().downloadSetJson(
       widget.setJsonPath,
+      widget.setId,
     );
   }
 
   @override
   void didUpdateWidget(covariant PaperScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.setJsonPath != widget.setJsonPath) {
+    if (oldWidget.setJsonPath != widget.setJsonPath ||
+        oldWidget.setId != widget.setId) {
       _visibleAnswers.clear();
       _loadPapers();
     }
@@ -62,6 +69,7 @@ class _PaperScreenState extends State<PaperScreen> {
 
               final paperList = snapshot.data ?? [];
               if (paperList.isEmpty) {
+                print(paperList);
                 return const Center(child: Text('No papers found'));
               }
 
@@ -105,7 +113,7 @@ class _PaperScreenState extends State<PaperScreen> {
                                   1,
                                   0,
                                 ]),
-                                child: Image(image: imageProvider),
+                          child: Image(image: imageProvider),
                         ),
 
                         fit: BoxFit.contain,

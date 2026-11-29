@@ -42,7 +42,7 @@ class SetList extends StatelessWidget {
           final String setJsonPath =  mainMap["upboard"]["class10"]["english"]["2025"][index]["folder_path"];
           
           return Center(child: GestureDetector(
-            onTap:() {Navigator.push(context, MaterialPageRoute(builder: (_) => PaperScreen(setJsonPath: setJsonPath,)));},
+            onTap:() {Navigator.push(context, MaterialPageRoute(builder: (_) => PaperScreen(setJsonPath: setJsonPath, setId :setlist[index][ "set_code"] as String)));},
             child: Text(setlist[index][ "set_code"] as String)));
         },
       ),
